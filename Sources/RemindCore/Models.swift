@@ -51,6 +51,7 @@ public struct ReminderItem: Identifiable, Codable, Sendable, Equatable {
   public let completionDate: Date?
   public let priority: ReminderPriority
   public let dueDate: Date?
+  public let hasAlarm: Bool
   public let listID: String
   public let listName: String
 
@@ -62,6 +63,7 @@ public struct ReminderItem: Identifiable, Codable, Sendable, Equatable {
     completionDate: Date?,
     priority: ReminderPriority,
     dueDate: Date?,
+    hasAlarm: Bool = false,
     listID: String,
     listName: String
   ) {
@@ -72,6 +74,7 @@ public struct ReminderItem: Identifiable, Codable, Sendable, Equatable {
     self.completionDate = completionDate
     self.priority = priority
     self.dueDate = dueDate
+    self.hasAlarm = hasAlarm
     self.listID = listID
     self.listName = listName
   }
@@ -110,19 +113,22 @@ public struct ReminderDraft: Sendable {
   public let dueDate: Date?
   public let priority: ReminderPriority
   public let location: LocationTrigger?
+  public let urgent: Bool
 
   public init(
     title: String,
     notes: String?,
     dueDate: Date?,
     priority: ReminderPriority,
-    location: LocationTrigger? = nil
+    location: LocationTrigger? = nil,
+    urgent: Bool = false
   ) {
     self.title = title
     self.notes = notes
     self.dueDate = dueDate
     self.priority = priority
     self.location = location
+    self.urgent = urgent
   }
 }
 
