@@ -39,6 +39,7 @@ enum AddCommand {
           ],
           flags: [
             .make(label: "leaving", names: [.long("leaving")], help: "Trigger when leaving location (default: arriving)"),
+            .make(label: "urgent", names: [.short("u"), .long("urgent")], help: "Set alarm at due time (requires --due)"),
           ]
         )
       ),
@@ -48,6 +49,7 @@ enum AddCommand {
         "remindctl add \"Review docs\" --priority high",
         "remindctl add \"Check mailbox\" --location \"50 West St, New York, NY\"",
         "remindctl add \"Lock up\" --location \"Home\" --leaving",
+        "remindctl add \"Meeting\" --due \"2026-02-01 14:00\" --urgent",
       ]
     ) { values, runtime in
       let titleOption = values.option("title")
@@ -76,6 +78,7 @@ enum AddCommand {
       let locationValue = values.option("location")
       let isLeaving = values.flag("leaving")
       let radiusValue = values.option("radius")
+      let urgent = values.flag("urgent")
 
       let dueDate = try dueValue.map(CommandHelpers.parseDueDate)
       let priority = try priorityValue.map(CommandHelpers.parsePriority) ?? .none
@@ -88,6 +91,11 @@ enum AddCommand {
         locationTrigger = LocationTrigger(address: address, radius: radius, proximity: proximity)
       } else {
         locationTrigger = nil
+      }
+
+      // Urgent requires a due date
+      if urgent && dueDate == nil {
+        throw RemindCoreError.operationFailed("--urgent requires --due to be set")
       }
 
       let store = RemindersStore()
@@ -103,7 +111,7 @@ enum AddCommand {
         throw RemindCoreError.operationFailed("No default list found. Specify --list.")
       }
 
-      let draft = ReminderDraft(title: title, notes: notes, dueDate: dueDate, priority: priority, location: locationTrigger)
+      let draft = ReminderDraft(title: title, notes: notes, dueDate: dueDate, priority: priority, location: locationTrigger, urgent: urgent)
       let reminder = try await store.createReminder(draft, listName: targetList)
       OutputRenderer.printReminder(reminder, format: runtime.outputFormat)
     }
